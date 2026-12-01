@@ -1,27 +1,28 @@
-From f6587496f2c5894abf9bcfbd136a9693d0e97f11 Mon Sep 17 00:00:00 2001
+From a9fed1d9b00b708ea5e981629aa20932dba1fcee Mon Sep 17 00:00:00 2001
 From: Christophe Priouzeau <christophe.priouzeau@foss.st.com>
-Date: Tue, 16 Dec 2025 13:49:21 +0100
-Subject: [PATCH 2/2] v6.6-stm32mp-rt-r3
+Date: Mon, 26 Oct 2026 11:44:29 +0100
+Subject: [PATCH] v6.18-stm32mp-rt-r1
 
 Upstream-Status: Pending [specific to ST boards]
 ---
  .../configs/fragment-07-rt-sysvinit.config    | 12 ++++++
- arch/arm/configs/fragment-07-rt.config        |  9 +++++
+ arch/arm/configs/fragment-07-rt.config        |  8 ++++
  arch/arm/configs/fragment-10-rt-perf.config   | 40 +++++++++++++++++++
  .../configs/fragment-07-rt-sysvinit.config    | 12 ++++++
- arch/arm64/configs/fragment-07-rt.config      |  9 +++++
+ arch/arm64/configs/fragment-07-rt.config      |  8 ++++
  arch/arm64/configs/fragment-10-rt-perf.config | 40 +++++++++++++++++++
  drivers/clocksource/timer-stm32-lp.c          | 24 ++++++++++-
- drivers/hwtracing/coresight/coresight-cti.h   | 10 +++++
  drivers/mfd/syscon.c                          |  3 ++
- drivers/tty/serial/stm32-usart.c              |  8 ++--
- 10 files changed, 162 insertions(+), 5 deletions(-)
+ kernel/printk/printk.c                        |  2 +-
+ localversion-rt                               |  1 +
+ 10 files changed, 148 insertions(+), 2 deletions(-)
  create mode 100644 arch/arm/configs/fragment-07-rt-sysvinit.config
  create mode 100644 arch/arm/configs/fragment-07-rt.config
  create mode 100644 arch/arm/configs/fragment-10-rt-perf.config
  create mode 100644 arch/arm64/configs/fragment-07-rt-sysvinit.config
  create mode 100644 arch/arm64/configs/fragment-07-rt.config
  create mode 100644 arch/arm64/configs/fragment-10-rt-perf.config
+ create mode 100644 localversion-rt
 
 diff --git a/arch/arm/configs/fragment-07-rt-sysvinit.config b/arch/arm/configs/fragment-07-rt-sysvinit.config
 new file mode 100644
@@ -43,19 +44,18 @@ index 000000000..49a4baf60
 +
 diff --git a/arch/arm/configs/fragment-07-rt.config b/arch/arm/configs/fragment-07-rt.config
 new file mode 100644
-index 000000000..aba9d8c25
+index 000000000..49eec1e32
 --- /dev/null
 +++ b/arch/arm/configs/fragment-07-rt.config
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,8 @@
 +CONFIG_EXPERT=y
 +CONFIG_PREEMPT_RT=y
 +
 +# Force to have HIGH_RES_TIMERS
 +CONFIG_HIGH_RES_TIMERS=y
 +
-+# Disable CPUFREQ and CPUIDLE
++# Disable CPUFREQ
 +# CONFIG_CPU_FREQ is not set
-+# CONFIG_CPU_IDLE is not set
 diff --git a/arch/arm/configs/fragment-10-rt-perf.config b/arch/arm/configs/fragment-10-rt-perf.config
 new file mode 100644
 index 000000000..46e67dba9
@@ -122,19 +122,18 @@ index 000000000..49a4baf60
 +
 diff --git a/arch/arm64/configs/fragment-07-rt.config b/arch/arm64/configs/fragment-07-rt.config
 new file mode 100644
-index 000000000..aba9d8c25
+index 000000000..49eec1e32
 --- /dev/null
 +++ b/arch/arm64/configs/fragment-07-rt.config
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,8 @@
 +CONFIG_EXPERT=y
 +CONFIG_PREEMPT_RT=y
 +
 +# Force to have HIGH_RES_TIMERS
 +CONFIG_HIGH_RES_TIMERS=y
 +
-+# Disable CPUFREQ and CPUIDLE
++# Disable CPUFREQ
 +# CONFIG_CPU_FREQ is not set
-+# CONFIG_CPU_IDLE is not set
 diff --git a/arch/arm64/configs/fragment-10-rt-perf.config b/arch/arm64/configs/fragment-10-rt-perf.config
 new file mode 100644
 index 000000000..46e67dba9
@@ -182,7 +181,7 @@ index 000000000..46e67dba9
 +
 +# CONFIG_ARM_SMC_WATCHDOG is not set
 diff --git a/drivers/clocksource/timer-stm32-lp.c b/drivers/clocksource/timer-stm32-lp.c
-index dedf59187..4feb2b79b 100644
+index e8e3735a2..041f161d8 100644
 --- a/drivers/clocksource/timer-stm32-lp.c
 +++ b/drivers/clocksource/timer-stm32-lp.c
 @@ -45,7 +45,8 @@ static int stm32_clkevent_lp_shutdown(struct clock_event_device *clkevt)
@@ -219,7 +218,7 @@ index dedf59187..4feb2b79b 100644
  	if (clockevent_state_detached(clkevt) || clockevent_state_shutdown(clkevt))
  		pm_runtime_put(priv->dev);
  }
-@@ -351,6 +362,17 @@ static int stm32_clkevent_lp_probe(struct platform_device *pdev)
+@@ -352,6 +363,17 @@ static int stm32_clkevent_lp_probe(struct platform_device *pdev)
  	if (ret)
  		return ret;
  
@@ -237,29 +236,8 @@ index dedf59187..4feb2b79b 100644
  	priv->dev = &pdev->dev;
  
  	stm32_clkevent_lp_init(priv, pdev->dev.parent->of_node, rate);
-diff --git a/drivers/hwtracing/coresight/coresight-cti.h b/drivers/hwtracing/coresight/coresight-cti.h
-index cb9ee616d..9f9eaaf29 100644
---- a/drivers/hwtracing/coresight/coresight-cti.h
-+++ b/drivers/hwtracing/coresight/coresight-cti.h
-@@ -17,6 +17,16 @@
- 
- #include "coresight-priv.h"
- 
-+#ifdef CONFIG_PREEMPT_RT
-+#undef  spin_lock_init
-+#define spin_lock_init raw_spin_lock_init
-+#define spin_lock raw_spin_lock
-+#define spin_unlock raw_spin_unlock
-+#undef  spin_lock_irqsave
-+#define spin_lock_irqsave raw_spin_lock_irqsave
-+#define spin_unlock_irqrestore raw_spin_unlock_irqrestore
-+#define spinlock_t raw_spinlock_t
-+#endif
- /*
-  * Device registers
-  * 0x000 - 0x144: CTI programming and status
 diff --git a/drivers/mfd/syscon.c b/drivers/mfd/syscon.c
-index df2e45643..7bb8eb972 100644
+index 63cf0479f..9f57a8624 100644
 --- a/drivers/mfd/syscon.c
 +++ b/drivers/mfd/syscon.c
 @@ -36,6 +36,9 @@ static const struct regmap_config syscon_regmap_config = {
@@ -272,45 +250,26 @@ index df2e45643..7bb8eb972 100644
  };
  
  static struct syscon *of_syscon_register(struct device_node *np, bool check_res)
-diff --git a/drivers/tty/serial/stm32-usart.c b/drivers/tty/serial/stm32-usart.c
-index 77b17b943..dec6b1050 100644
---- a/drivers/tty/serial/stm32-usart.c
-+++ b/drivers/tty/serial/stm32-usart.c
-@@ -847,7 +847,7 @@ static void stm32_usart_tx_dma_complete(void *arg)
- 	/* Let's see if we have pending data to send */
- 	stm32_usart_transmit_chars(port);
+diff --git a/kernel/printk/printk.c b/kernel/printk/printk.c
+index c27fc7fc6..6be32ee02 100644
+--- a/kernel/printk/printk.c
++++ b/kernel/printk/printk.c
+@@ -3767,7 +3767,7 @@ static int __init printk_set_kthreads_ready(void)
  
--	uart_port_lock_irqsave(port, &flags);
-+	uart_port_unlock_irqrestore(port, flags);
+ 	return 0;
+ }
+-early_initcall(printk_set_kthreads_ready);
++subsys_initcall(printk_set_kthreads_ready);
+ #endif /* CONFIG_PRINTK */
  
- 	pm_runtime_mark_last_busy(port->dev);
- 	pm_runtime_put_autosuspend(port->dev);
-@@ -1347,14 +1347,14 @@ static void stm32_usart_break_ctl(struct uart_port *port, int break_state)
- 
- 	pm_runtime_get(port->dev);
- 
--	spin_lock_irqsave(&port->lock, flags);
-+	uart_port_lock_irqsave(port, &flags);
- 
- 	if (break_state)
- 		stm32_usart_set_bits(port, ofs->rqr, USART_RQR_SBKRQ);
- 	else
- 		stm32_usart_clr_bits(port, ofs->rqr, USART_RQR_SBKRQ);
- 
--	spin_unlock_irqrestore(&port->lock, flags);
-+	uart_port_unlock_irqrestore(port, flags);
- 
- 	pm_runtime_mark_last_busy(port->dev);
- 	pm_runtime_put_autosuspend(port->dev);
-@@ -2484,7 +2484,7 @@ static int __maybe_unused stm32_usart_serial_en_wakeup(struct uart_port *port,
- 		}
- 
- 		/* Poll data from RX FIFO if any */
--		spin_lock_irqsave(&port->lock, flags);
-+		uart_port_lock_irqsave(port, &flags);
- 		size = stm32_usart_receive_chars(port, false);
- 		if (size)
- 			tty_flip_buffer_push(tport);
+ static int __read_mostly keep_bootcon;
+diff --git a/localversion-rt b/localversion-rt
+new file mode 100644
+index 000000000..8fc605d80
+--- /dev/null
++++ b/localversion-rt
+@@ -0,0 +1 @@
++-rt6
 -- 
 2.43.0
 
