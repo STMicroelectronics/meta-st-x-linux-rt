@@ -24,13 +24,16 @@ require conf/distro/include/openstlinux-default-naming.inc
 # =========================================================================
 # Enable uninative support
 # =========================================================================
-require conf/distro/include/no-static-libs.inc
-require conf/distro/include/yocto-uninative.inc
 INHERIT += "uninative"
 
 # =========================================================================
 # DISTRO features
 # =========================================================================
+DISTRO_FEATURES_DEFAULTS = " \
+    acl debuginfod vfat \
+    gobject-introspection-data \
+    "
+
 DISTRO_FEATURES  = ""
 DISTRO_FEATURES += "argp"
 DISTRO_FEATURES += "ext2"
@@ -48,10 +51,11 @@ DISTRO_FEATURES:append = " optee "
 DISTRO_FEATURES:append = " autoresize "
 DISTRO_FEATURES:append = " initrd "
 
-DISTRO_FEATURES:append = " usrmerge "
+# for libcamera
+DISTRO_FEATURES:append = " gobject-introspection-data "
 
 # Disabling pulseaudio
-DISTRO_FEATURES_BACKFILL_CONSIDERED += "pulseaudio"
+DISTRO_FEATURES_OPTED_OUT += "pulseaudio"
 
 # =========================================================================
 # IMAGE addons
@@ -63,3 +67,8 @@ IMAGE_LINGUAS = "en-gb"
 
 # Add locale command
 IMAGE_INSTALL:append = " glibc-utils localedef "
+
+# =========================================================================
+# IMAGE INIT_MANAGER
+# =========================================================================
+INIT_MANAGER ?= "sysvinit"
